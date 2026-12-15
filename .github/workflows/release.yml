@@ -34,17 +34,36 @@ jobs:
           "version=$version" >> $env:GITHUB_OUTPUT
           Write-Host "Version: $version"
 
-      - name: Build
-        run: dotnet build TurzxThemeToolkit.sln -c Release -p:Version=${{ steps.version.outputs.version }}
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress --yes
 
-      - name: Stage release
+      - name: Build and compile installer
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File installer\build.ps1 -Version "${{ steps.version.outputs.version }}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify installer output
+        shell: pwsh
+        run: |
+          $installer = "installer/output/TurzxThemeToolkitSetup-${{ steps.version.outputs.version }}.exe"
+          if (-not (Test-Path $installer)) {
+            Write-Error "Installer not found: $installer"
+            exit 1
+          }
+          $item = Get-Item $installer
+          Write-Host "Installer: $($item.FullName) ($([Math]::Round($item.Length/1MB, 2)) MB)"
+
+      - name: Stage portable release
         shell: pwsh
         run: |
           $out = "release/TurzxThemeToolkit"
-          New-Item -ItemType Directory -Force -Path $out
-          Copy-Item "src/bin/Release/net48/TurzxThemeToolkit.exe" $out
-          Copy-Item "README.md" $out
-          Copy-Item "LICENSE" $out
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          Copy-Item "installer/build/TurzxThemeToolkit.exe" $out
+          Copy-Item "installer/build/TurzxThemeToolkit.exe.config" $out -ErrorAction SilentlyContinue
+          Copy-Item "installer/build/README.md" $out
+          Copy-Item "installer/build/TECHNICAL.md" $out
+          Copy-Item "installer/build/LICENSE" $out
 
       - name: Create zip
         shell: pwsh
@@ -63,7 +82,6 @@ jobs:
           } else {
             $notes = "v$version"
           }
-          # Write to file to avoid multi-line variable issues
           Set-Content -Path "release-notes.md" -Value $notes -NoNewline
           Write-Host "Release notes:"
           Get-Content "release-notes.md"
@@ -71,7 +89,9 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: release/TurzxThemeToolkit-${{ steps.version.outputs.version }}.zip
+          files: |
+            release/TurzxThemeToolkit-${{ steps.version.outputs.version }}.zip
+            installer/output/TurzxThemeToolkitSetup-${{ steps.version.outputs.version }}.exe
           name: TurzxThemeToolkit v${{ steps.version.outputs.version }}
           body_path: release-notes.md
         env:

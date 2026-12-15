@@ -60,6 +60,14 @@ dotnet build TurzxThemeToolkit.sln -c Release
 
 Output: `src\bin\Release\net48\TurzxThemeToolkit.exe`
 
+To build the installer (requires Inno Setup 6):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File installer\build.ps1
+```
+
+Output: `installer\output\TurzxThemeToolkitSetup-<version>.exe`
+
 ## Project Structure
 
 ```
@@ -79,6 +87,9 @@ TurzxThemeToolkit/
 │       ├── MainWindow.xaml          # WPF GUI: Images tab + Elements tab
 │       └── MainWindow.xaml.cs
 ├── assets/icons/icon.svg
+├── installer/
+│   ├── TurzxThemeToolkit.iss       # Inno Setup installer script
+│   └── build.ps1                   # Build + stage + compile installer
 ├── .github/workflows/release.yml
 ├── TurzxThemeToolkit.sln
 ├── README.md, TECHNICAL.md, LICENSE, .gitignore

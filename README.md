@@ -30,7 +30,21 @@ TurzxThemeToolkit solves both: it extracts all images from `.turtheme` files and
 
 - **Windows** (x64)
 - **.NET Framework 4.8** (included with Windows 10/11)
-- **TURZX.exe** — required only for the element inspector; image extraction works without it
+- **TURZX.exe** - required only for the element inspector; image extraction works without it
+
+## Installation
+
+### Option A: Standalone Installer (recommended)
+
+Download `TurzxThemeToolkitSetup-*.exe` from the [TurzxThemeToolkit releases page](https://github.com/breacasu/TurzxThemeToolkit/releases).
+
+The installer copies TurzxThemeToolkit to `C:\Program Files\TurzxThemeToolkit`, creates a Start Menu entry and an optional desktop shortcut, and provides an uninstaller. It also checks that .NET Framework 4.8 is installed.
+
+TURZX is not bundled and does not need to be installed for image extraction. The element inspector only requires a local `TURZX.exe` and can be pointed to it with `--turzx`.
+
+### Option B: Portable ZIP
+
+Download `TurzxThemeToolkit-*.zip` from the releases page, extract it, and run `TurzxThemeToolkit.exe`.
 
 ## Usage
 
@@ -81,7 +95,12 @@ TurzxThemeToolkit.exe --help
 
 ## Version History
 
-### v1.0.0 (current)
+### v1.0.1 (current)
+- Added standalone installer (`TurzxThemeToolkitSetup-*.exe`) with Start Menu/Desktop shortcuts, uninstaller, and .NET Framework 4.8 check
+- Updated application icon with transparent corners
+- Release workflow now publishes both installer and portable ZIP
+
+### v1.0.0
 - Initial release
 - Image extraction via PNG signature scanning (no TURZX.exe required)
 - Image classification: Background, WidgetBitmap, WidgetOriginal with original filename recovery

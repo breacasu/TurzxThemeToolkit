@@ -25,6 +25,8 @@ obj/
 ## Build artifacts
 *.exe
 !src/bin/Release/net48/TurzxThemeToolkit.exe
+installer/build/
+installer/output/
 
 ## OS junk
 Thumbs.db
